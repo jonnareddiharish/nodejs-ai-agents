@@ -1,0 +1,40 @@
+{
+  "name": "@ai-agents/server",
+  "version": "1.0.0",
+  "description": "LangChain + LangGraph + LangSmith lessons and agent API",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
+    "start": "tsx --env-file-if-exists=.env src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "lesson": "tsx --env-file-if-exists=.env",
+    "lesson:01": "tsx --env-file-if-exists=.env src/lessons/01-hello-model.ts",
+    "lesson:02": "tsx --env-file-if-exists=.env src/lessons/02-prompts-and-chains.ts",
+    "lesson:03": "tsx --env-file-if-exists=.env src/lessons/03-structured-output.ts",
+    "lesson:04": "tsx --env-file-if-exists=.env src/lessons/04-tools.ts",
+    "lesson:05": "tsx --env-file-if-exists=.env src/lessons/05-create-agent.ts",
+    "lesson:06": "tsx --env-file-if-exists=.env src/lessons/06-langgraph-basics.ts",
+    "lesson:07": "tsx --env-file-if-exists=.env src/lessons/07-langgraph-agent-from-scratch.ts",
+    "lesson:08": "tsx --env-file-if-exists=.env src/lessons/08-human-in-the-loop.ts",
+    "lesson:09": "tsx --env-file-if-exists=.env src/lessons/09-langsmith.ts",
+    "lesson:10": "tsx --env-file-if-exists=.env src/lessons/10-custom-chat-model.ts"
+  },
+  "dependencies": {
+    "@langchain/anthropic": "^1.6.10",
+    "@langchain/core": "^1.5.6",
+    "@langchain/langgraph": "^1.8.1",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "langchain": "^1.6.12",
+    "langsmith": "^0.15.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2"
+  },
+  "private": true,
+  "type": "module"
+}

@@ -1,0 +1,31 @@
+{
+  "name": "nodejs-ai-agents",
+  "private": true,
+  "description": "Learn to build AI agents with LangChain, LangGraph and LangSmith (Node.js + Vite)",
+  "type": "module",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,client -c blue,magenta \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client",
+    "typecheck": "npm run typecheck -w server && tsc -b client",
+    "lesson:01": "npm run lesson:01 -w server",
+    "lesson:02": "npm run lesson:02 -w server",
+    "lesson:03": "npm run lesson:03 -w server",
+    "lesson:04": "npm run lesson:04 -w server",
+    "lesson:05": "npm run lesson:05 -w server",
+    "lesson:06": "npm run lesson:06 -w server",
+    "lesson:07": "npm run lesson:07 -w server",
+    "lesson:08": "npm run lesson:08 -w server",
+    "lesson:09": "npm run lesson:09 -w server",
+    "lesson:10": "npm run lesson:10 -w server"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

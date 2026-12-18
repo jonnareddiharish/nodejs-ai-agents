@@ -41,10 +41,7 @@ import type {
 
 const DEFAULT_BASE_URL = 'https://agentrouter.org/v1';
 
-// AgentRouter fronts several providers behind one OpenAI-compatible endpoint. Its access gate
-// rejects generic server-side HTTP clients (HTTP 401 `unauthorized_client_error`) before the
-// request body is evaluated. This port sends only the API key and ordinary headers, so on the
-// live endpoint you will see that rejection surface as an error - which is what the demo shows.
+
 const IDENTITY_HEADERS: Readonly<Record<string, string>> = {
   Originator: 'codex_cli_rs',
   'User-Agent': 'codex_cli_rs/0.101.0 (Mac OS 26.0.1; arm64) Apple_Terminal/464',

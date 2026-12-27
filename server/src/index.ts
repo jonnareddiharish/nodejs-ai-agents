@@ -3,6 +3,7 @@ import cors from "cors";
 import { AIMessageChunk, ToolMessage, type BaseMessage } from "@langchain/core/messages";
 import { getAssistant } from "./agents/assistant.js";
 import { allTools } from "./agents/tools.js";
+import { checkLangfuse, langfuseBaseUrl, langfuseTracing } from "./lib/langfuse.js";
 import { MODEL, PROVIDER, providerConfigured } from "./lib/model.js";
 
 const app = express();
@@ -17,6 +18,7 @@ app.get("/api/health", (_req, res) => {
     providerConfigured: providerConfigured(),
     langsmithTracing: process.env.LANGSMITH_TRACING === "true" && Boolean(process.env.LANGSMITH_API_KEY),
     langsmithProject: process.env.LANGSMITH_PROJECT ?? "default",
+    langfuseTracing,
     tools: allTools.map((t) => ({ name: t.name, description: t.description })),
   });
 });
@@ -47,7 +49,12 @@ app.post("/api/chat", async (req, res) => {
   res.on("close", () => abort.abort());
 
   try {
-    const stream = await getAssistant().stream(
+    // langfuseSessionId groups all turns of a conversation into one Langfuse session.
+    const assistant = getAssistant().withConfig({
+      runName: "web-chat",
+      metadata: { langfuseSessionId: threadId },
+    });
+    const stream = await assistant.stream(
       { messages: [{ role: "user", content: message }] },
       {
         configurable: { thread_id: threadId },
@@ -93,5 +100,12 @@ app.listen(port, () => {
   console.log(`Agent API listening on http://localhost:${port}  (provider: ${PROVIDER}, model: ${MODEL})`);
   if (process.env.LANGSMITH_TRACING === "true" && process.env.LANGSMITH_API_KEY) {
     console.log(`LangSmith tracing ON -> project "${process.env.LANGSMITH_PROJECT ?? "default"}"`);
+  }
+  if (langfuseTracing) {
+    checkLangfuse().then((problem) =>
+      problem
+        ? console.warn(`Langfuse tracing will NOT work: ${problem} at ${langfuseBaseUrl}. Check LANGFUSE_* in server/.env`)
+        : console.log(`Langfuse tracing ON -> ${langfuseBaseUrl}`),
+    );
   }
 });

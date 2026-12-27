@@ -5,6 +5,7 @@ export interface Health {
   providerConfigured: boolean
   langsmithTracing: boolean
   langsmithProject: string
+  langfuseTracing: boolean
   tools: { name: string; description: string }[]
 }
 

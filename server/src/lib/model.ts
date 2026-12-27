@@ -1,6 +1,7 @@
 import { ChatAnthropic } from "@langchain/anthropic";
 import type { BaseChatModel } from "@langchain/core/language_models/chat_models";
 import { AgentRouterChatModel } from "./agentrouter/index.js";
+import "./langfuse.js"; // turns on Langfuse tracing when configured
 
 /**
  * One place to create the chat model used by every lesson and agent.

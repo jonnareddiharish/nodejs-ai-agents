@@ -121,6 +121,9 @@ export default function App() {
               <li className={health.langsmithTracing ? 'good' : 'muted'}>
                 {health.langsmithTracing ? `✓ LangSmith tracing → ${health.langsmithProject}` : '○ LangSmith tracing off'}
               </li>
+              <li className={health.langfuseTracing ? 'good' : 'muted'}>
+                {health.langfuseTracing ? '✓ Langfuse tracing on' : '○ Langfuse tracing off'}
+              </li>
             </ul>
           )}
         </section>

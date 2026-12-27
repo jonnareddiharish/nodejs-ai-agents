@@ -32,6 +32,9 @@ cp server/.env.example server/.env    # then fill in the keys
 | `PROVIDER` | `anthropic` (default) or `agentrouter` | which model backend everything uses |
 | `AGENTROUTER_API_KEY`, `AGENTROUTER_MODEL` | your AgentRouter account | `PROVIDER=agentrouter`, lesson 10 |
 | `LANGSMITH_PROJECT` | any name | groups your traces |
+| `LANGFUSE_TRACING=true` | – | turns on Langfuse tracing for the web app and all lessons |
+| `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` | your Langfuse project → Settings → API Keys | Langfuse tracing |
+| `LANGFUSE_BASE_URL` | e.g. `http://localhost:3000` for a local instance | Langfuse tracing |
 
 LangSmith is optional for lessons 01–08, but turn it on early: every run is traced
 automatically, and seeing a trace is the best way to understand what an agent did.

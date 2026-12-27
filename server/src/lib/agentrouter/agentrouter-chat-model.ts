@@ -267,6 +267,17 @@ export class AgentRouterChatModel extends BaseChatModel<AgentRouterChatModelCall
       throw new Error('AgentRouterChatModel: streaming response had no body.');
     }
 
+    // A gateway can answer HTTP 200 with a plain JSON/HTML error instead of an event stream.
+    const contentType = response.headers.get('content-type') ?? '';
+    if (/application\/json|text\/html/i.test(contentType)) {
+      const text = await response.text();
+      throw new Error(
+        `AgentRouterChatModel: expected an event stream but got ${contentType}: ${text.slice(0, 500)}`,
+      );
+    }
+
+    let receivedChunk = false;
+    let lastSkipped = '';
     const dataStream = convertEventStreamToIterableReadableDataStream(response.body);
 
     for await (const line of dataStream) {
@@ -278,12 +289,21 @@ export class AgentRouterChatModel extends BaseChatModel<AgentRouterChatModelCall
       try {
         chunk = JSON.parse(line) as AgentRouterStreamChunk | null;
       } catch {
+        lastSkipped = line;
         continue;
       }
       if (!chunk) continue;
+      if ('error' in chunk && chunk.error) {
+        throw new Error(
+          `AgentRouterChatModel: error in stream: ${JSON.stringify(chunk.error).slice(0, 500)}`,
+        );
+      }
 
       const delta = chunk.choices?.[0]?.delta;
-      if (!delta) continue;
+      if (!delta) {
+        lastSkipped = line;
+        continue;
+      }
 
       const toolCallChunks = delta.tool_calls?.map((toolCall) => ({
         name: toolCall.function?.name,
@@ -297,7 +317,15 @@ export class AgentRouterChatModel extends BaseChatModel<AgentRouterChatModelCall
 
       if (text) await runManager?.handleLLMNewToken(text);
 
+      receivedChunk = true;
       yield new ChatGenerationChunk({ text, message: messageChunk });
+    }
+
+    if (!receivedChunk) {
+      throw new Error(
+        `AgentRouterChatModel: "${this.model}" returned an empty stream (HTTP ${response.status}, ${contentType || 'no content-type'}). ` +
+          `Last unrecognised data: ${lastSkipped.slice(0, 500) || 'none'}`,
+      );
     }
   }
 
